@@ -2,6 +2,8 @@
 
 **Your server's graveyard shift.**
 
+Project page: https://kk7pnw-png.github.io/nightshift-jellyfin/
+
 Nightshift clocks in at midnight and gets your Jellyfin library ready by morning. Think of it as a Tdarr or Unmanic lite: no web of containers, no config maze. One install line, plain-English previews, and it never changes anything you didn't ask for.
 
 **A vibe-coded project.**

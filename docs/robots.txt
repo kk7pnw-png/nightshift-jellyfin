@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kk7pnw-png.github.io/nightshift-jellyfin/sitemap.xml

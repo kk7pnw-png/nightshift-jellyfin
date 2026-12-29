@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nightshift for Jellyfin: overnight media automation (a Tdarr / Unmanic lite)</title>
+<meta name="description" content="Nightshift is a free, open-source overnight helper for Jellyfin home media servers on Linux. It converts HEVC/x265, AV1, 10-bit and HDR movies to TV-safe H.264, sorts downloads into your Movies and Music libraries, and grabs YouTube videos while you sleep. One install line, plugin-based, MIT licensed.">
+<meta name="keywords" content="Jellyfin automation, Jellyfin transcode, convert HEVC to H.264, x265 to x264, Samsung TV Jellyfin playback, Tdarr alternative, Unmanic alternative, media server cron, sort downloads Jellyfin, yt-dlp Jellyfin, home media server Linux">
+<meta name="author" content="Todd Brennan (KK7PNW)">
+<link rel="canonical" href="https://kk7pnw-png.github.io/nightshift-jellyfin/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Nightshift: your server's graveyard shift">
+<meta property="og:description" content="Clocks in at midnight. Converts, sorts and grabs, so your Jellyfin library is ready by morning. Free and open source.">
+<meta property="og:url" content="https://kk7pnw-png.github.io/nightshift-jellyfin/">
+<meta property="og:image" content="https://kk7pnw-png.github.io/nightshift-jellyfin/social.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#050a12">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Nightshift",
+  "alternateName": "nightshift-jellyfin",
+  "description": "Overnight automation for Jellyfin media servers: converts TV-unfriendly video to H.264, sorts downloads into libraries, and grabs YouTube videos. Plugin-based. A lightweight alternative to Tdarr and Unmanic.",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "Linux",
+  "softwareVersion": "1.0.0",
+  "license": "https://opensource.org/licenses/MIT",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "codeRepository": "https://github.com/kk7pnw-png/nightshift-jellyfin",
+  "author": { "@type": "Person", "name": "Todd Brennan" }
+}
+</script>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#050a12; --panel:#0b1422; --g:#3cff6e; --amber:#ffb642; --text:#d8e2f0; --dim:#7d8ca3; --line:#1b2a40; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Inter,system-ui,sans-serif; font-size:18px; line-height:1.6; }
+  a { color:var(--g); }
+  .mono { font-family:'VT323',monospace; }
+  .hero { position:relative; min-height:88vh; display:flex; align-items:center;
+          background:linear-gradient(90deg, rgba(5,10,18,.96) 0%, rgba(5,10,18,.82) 38%, rgba(5,10,18,.15) 75%), url("hero.jpg") center right/cover no-repeat; }
+  .hero .in { max-width:1100px; margin:0 auto; padding:60px 24px; width:100%; }
+  .kicker { color:var(--amber); font-family:'VT323',monospace; font-size:26px; letter-spacing:2px; }
+  h1 { font-size:clamp(48px,8vw,96px); line-height:1; margin:8px 0 12px; font-weight:800; letter-spacing:-2px; }
+  h1 span { color:var(--g); text-shadow:0 0 18px rgba(60,255,110,.5); }
+  .tag { font-size:clamp(20px,2.6vw,28px); color:var(--text); max-width:560px; margin:0 0 28px; }
+  .cmd { display:flex; align-items:center; gap:10px; background:#02060c; border:1px solid var(--line); border-radius:10px; padding:14px 16px;
+         max-width:720px; font-family:'VT323',monospace; font-size:22px; color:var(--g); overflow-x:auto; white-space:nowrap; }
+  .cmd button { margin-left:auto; background:var(--g); color:#02060c; border:0; border-radius:6px; padding:6px 14px; font:600 14px Inter,sans-serif; cursor:pointer; }
+  .btns { margin-top:22px; display:flex; gap:12px; flex-wrap:wrap; }
+  .btn { display:inline-block; padding:12px 20px; border-radius:8px; border:2px solid var(--g); text-decoration:none; font-weight:600; }
+  .btn.solid { background:var(--g); color:#02060c; }
+  section { max-width:1100px; margin:0 auto; padding:72px 24px; }
+  h2 { font-size:clamp(30px,4vw,44px); margin:0 0 8px; letter-spacing:-1px; }
+  h2 + p { color:var(--dim); margin-top:0; max-width:680px; }
+  .shift { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-top:32px; }
+  .step { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px; }
+  .step .t { font-family:'VT323',monospace; color:var(--amber); font-size:24px; }
+  .step h3 { margin:4px 0 6px; font-size:21px; }
+  .step p { margin:0; color:var(--dim); font-size:16px; }
+  .why { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; margin-top:28px; }
+  .why div { border-left:3px solid var(--g); padding:4px 0 4px 16px; }
+  .why b { display:block; font-size:19px; }
+  .why span { color:var(--dim); font-size:16px; }
+  table { width:100%; border-collapse:collapse; margin-top:24px; font-size:16px; }
+  th, td { text-align:left; padding:12px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--amber); font-family:'VT323',monospace; font-size:22px; font-weight:normal; }
+  td code { color:var(--g); font-family:'VT323',monospace; font-size:20px; white-space:nowrap; }
+  pre { background:#02060c; border:1px solid var(--line); border-radius:12px; padding:18px; overflow-x:auto; color:var(--g);
+        font-family:'VT323',monospace; font-size:20px; line-height:1.35; }
+  .vs td:first-child { color:var(--text); font-weight:600; }
+  .yes { color:var(--g); } .no { color:var(--dim); }
+  footer { border-top:1px solid var(--line); text-align:center; padding:40px 24px; color:var(--dim); font-size:15px; }
+  footer b { color:var(--text); }
+  .moon { color:var(--amber); }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="in">
+    <div class="kicker">&gt; NIGHTSHIFT FOR JELLYFIN_</div>
+    <h1>Your server's<br><span>graveyard shift.</span></h1>
+    <p class="tag">Clocks in at midnight. Converts, sorts and grabs, so your Jellyfin library is ready by morning.</p>
+    <div class="cmd" id="cmd">curl -fsSL https://raw.githubusercontent.com/kk7pnw-png/nightshift-jellyfin/main/install.sh | bash
+      <button onclick="navigator.clipboard.writeText(document.getElementById('cmd').firstChild.textContent.trim());this.textContent='Copied'">Copy</button></div>
+    <div class="btns">
+      <a class="btn solid" href="https://github.com/kk7pnw-png/nightshift-jellyfin">View on GitHub</a>
+      <a class="btn" href="#shift">What it does</a>
+    </div>
+  </div>
+</header>
+
+<section id="shift">
+  <h2>One shift, every night</h2>
+  <p>If there's nothing to do, it does nothing. If there is, it works while you sleep and writes everything down.</p>
+  <div class="shift">
+    <div class="step"><div class="t">12:00 AM</div><h3>Housekeeping</h3><p>Updates yt-dlp and sweeps up half-finished files from a crash or power blip.</p></div>
+    <div class="step"><div class="t">12:01 AM</div><h3>Grab</h3><p>Downloads the YouTube links you saved during the day, as TV-safe H.264.</p></div>
+    <div class="step"><div class="t">OVERNIGHT</div><h3>fixit</h3><p>Converts HEVC/x265, AV1, VP9, 10-bit, HDR and 4K movies to H.264 1080p your TV actually plays. Checks the copy before removing the original.</p></div>
+    <div class="step"><div class="t">RIGHT AFTER</div><h3>sortit</h3><p>Moves movies and music from Downloads into your libraries. FLAC beats MP3. Duplicates cleaned up.</p></div>
+    <div class="step"><div class="t">BY MORNING</div><h3>Jellyfin</h3><p>Jellyfin rescans, so your morning coffee comes with new stuff to watch.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Why Nightshift</h2>
+  <p>Tdarr and Unmanic are powerful. They're also a weekend of setup. Nightshift is the lite version for people who just want it to work.</p>
+  <div class="why">
+    <div><b>One install line</b><span>No containers, no databases, no web of nodes. Paste one line, press Enter a few times.</span></div>
+    <div><b>Plain-English previews</b><span>See exactly what will change before anything does. Unattended at night, careful by day.</span></div>
+    <div><b>Fixes "won't play on my TV"</b><span>Built because a Samsung TV kept crashing on 10-bit HEVC. Now everything plays.</span></div>
+    <div><b>Never-touch list</b><span>Name the folders it must leave alone. It does.</span></div>
+    <div><b>Knows when to stop</b><span>No new conversions after 7 AM. Skips work when the drive is low on space.</span></div>
+    <div><b>Snap-in plugins</b><span>Every job is one small file. Add your own idea without rewriting anything.</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Nightshift vs. the big guys</h2>
+  <table class="vs">
+    <tr><th></th><th>Nightshift</th><th>Tdarr / Unmanic</th></tr>
+    <tr><td>Setup</td><td class="yes">One line</td><td class="no">Docker, nodes, flows</td></tr>
+    <tr><td>Converts for TV playback</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+    <tr><td>Sorts downloads into libraries</td><td class="yes">Yes</td><td class="no">Needs other tools</td></tr>
+    <tr><td>Grabs YouTube overnight</td><td class="yes">Yes</td><td class="no">No</td></tr>
+    <tr><td>Distributed transcoding farms</td><td class="no">No, on purpose</td><td class="yes">Yes</td></tr>
+    <tr><td>Price</td><td class="yes">Free, MIT</td><td>Free / paid tiers</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Everyday commands</h2>
+  <table>
+    <tr><th>Type this</th><th>It does this</th></tr>
+    <tr><td><code>nightshift preview</code></td><td>Shows what tonight would do. Changes nothing.</td></tr>
+    <tr><td><code>grablater "LINK"</code></td><td>Saves a YouTube link to grab tonight.</td></tr>
+    <tr><td><code>grab "LINK"</code></td><td>Grabs it right now. Add <code>-m</code> for audio only.</td></tr>
+    <tr><td><code>fixit</code></td><td>Converts TV-unfriendly movies in Downloads. <code>fixit library</code> does your whole Movies library.</td></tr>
+    <tr><td><code>sortit</code></td><td>Sorts Downloads into Movies and Music.</td></tr>
+    <tr><td><code>nightlog</code></td><td>Reads last night's log.</td></tr>
+    <tr><td><code>nightshift update</code></td><td>Gets the newest version. Keeps your settings.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Make your own plugin</h2>
+  <p>Drop a file like <code class="mono" style="color:var(--g)">50-myidea.sh</code> into <code class="mono" style="color:var(--g)">~/.config/nightshift/plugins/</code>. It runs in number order, and it gets an on/off switch in settings.</p>
+<pre>DESC="one line about what it does"
+
+preview() {
+  echo "  what I would do"     # change nothing here
+}
+
+run() {
+  echo "  doing it"            # $AUTO is "yes" at midnight
+}</pre>
+</section>
+
+<section>
+  <h2>Requirements</h2>
+  <p>Linux (built on Zorin OS / Ubuntu), Jellyfin with its bundled ffmpeg, python3, curl and cron. That's it.</p>
+  <div class="btns"><a class="btn solid" href="https://github.com/kk7pnw-png/nightshift-jellyfin">Get Nightshift</a></div>
+</section>
+
+<footer>
+  <div class="moon mono" style="font-size:26px">&#9790; NIGHTSHIFT</div>
+  <p><b>A vibe-coded project.</b> Idea guy: Todd Brennan (KK7PNW, "Disco"). Engineer: Hark.</p>
+  <p>Free and open source under the MIT license. Not affiliated with the Jellyfin project.</p>
+</footer>
+
+</body>
+</html>
