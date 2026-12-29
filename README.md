@@ -66,6 +66,10 @@ run() {
 
 Your settings are available as `$NS_INCOMING`, `$NS_MOVIES`, `$NS_MUSIC`, `$NS_YOUTUBE` and friends. Turn it off with `PLUGIN_myidea=off` in settings. Updates never touch your plugins folder.
 
+## Share your plugin
+
+Made a plugin? [Open a Share a plugin issue](https://github.com/kk7pnw-png/nightshift-jellyfin/issues/new?template=plugin.md). We test each one and list the good ones in [COMMUNITY-PLUGINS.md](COMMUNITY-PLUGINS.md).
+
 ## License
 
 MIT. See `LICENSE`.
