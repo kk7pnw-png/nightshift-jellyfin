@@ -1,0 +1,177 @@
+#!/usr/bin/env bash
+# Nightshift: your server's graveyard shift.
+# Clocks in at midnight, grabs, converts and sorts, and has your Jellyfin library ready by morning.
+# MIT license. A vibe-coded project: idea guy Todd Brennan (KK7PNW, "Disco"), engineer Hark.
+
+NS_VERSION="1.0.0"
+NS_HOME="${NS_HOME:-$HOME/.local/share/nightshift}"
+NS_CONF_DIR="${NS_CONF_DIR:-$HOME/.config/nightshift}"
+NS_SETTINGS="$NS_CONF_DIR/settings.conf"
+NS_LOGDIR="$NS_HOME/logs"
+NS_REPO="${NS_REPO:-kk7pnw-png/nightshift-jellyfin}"
+export NS_HOME NS_CONF_DIR NS_LOGDIR
+
+# ---------- settings ----------
+load_settings() {
+  if [ ! -f "$NS_SETTINGS" ]; then
+    echo "No settings file yet at $NS_SETTINGS. Run the installer again, or copy settings.example.conf there."
+    exit 1
+  fi
+  # shellcheck disable=SC1090
+  . "$NS_SETTINGS"
+  export NS_INCOMING="$INCOMING" NS_MOVIES="$MOVIES" NS_MUSIC="$MUSIC"
+  export NS_YOUTUBE="$YOUTUBE" NS_YOUTUBE_MUSIC="$YOUTUBE_MUSIC"
+  export NS_NEVER_TOUCH="$NEVER_TOUCH" NS_FFMPEG_DIR="${FFMPEG_DIR:-/usr/lib/jellyfin-ffmpeg}"
+  export NS_MIN_FREE_GB="${MIN_FREE_GB:-50}" NS_STOP_HOUR="${STOP_HOUR:--1}"
+  export NS_JELLYFIN_URL="$JELLYFIN_URL" NS_JELLYFIN_API_KEY="$JELLYFIN_API_KEY"
+  export NS_LIB="$NS_HOME/lib"
+}
+
+# ---------- plugins ----------
+# Built-in plugins live in $NS_HOME/plugins. Your own go in $NS_CONF_DIR/plugins
+# (updates never touch that folder). Files are named NN-name.sh and run in number order.
+plugin_files() {
+  for f in "$NS_HOME"/plugins/*.sh "$NS_CONF_DIR"/plugins/*.sh; do
+    [ -f "$f" ] && echo "$(basename "$f")|$f"
+  done | sort -t'|' -k1,1 | cut -d'|' -f2
+}
+
+plugin_name() { basename "$1" .sh | sed 's/^[0-9]*-//'; }
+
+plugin_on() {
+  local var="PLUGIN_$(plugin_name "$1" | tr -c 'a-zA-Z0-9_\n' '_')"
+  [ "${!var:-on}" != "off" ]
+}
+
+find_plugin() {
+  local want="$1" f
+  for f in $(plugin_files); do
+    [ "$(plugin_name "$f")" = "$want" ] && { echo "$f"; return 0; }
+  done
+  return 1
+}
+
+# Every plugin is a small bash file with:
+#   DESC="one line about what it does"
+#   preview() { ... }   say what it would do, change nothing
+#   run()     { ... }   do it. "$AUTO" is "yes" when nightshift runs unattended
+call_plugin() {   # call_plugin FILE preview|run [args...]
+  local file="$1" step="$2"; shift 2
+  ( DESC=""; preview() { :; }; run() { :; }
+    # shellcheck disable=SC1090
+    . "$file"
+    "$step" "$@" )
+}
+
+plugin_desc() { ( DESC=""; . "$1" >/dev/null 2>&1; echo "$DESC" ); }
+
+# ---------- commands ----------
+cmd_help() {
+  cat <<EOF
+Nightshift $NS_VERSION: your server's graveyard shift.
+
+  nightshift preview [plugin]   show what would happen, change nothing
+  nightshift run [plugin]       do it now (fixit and sortit still ask before changing anything)
+  nightshift run --auto         what midnight runs: no questions, everything logged
+  nightshift later LINK         save a YouTube link to grab tonight
+  nightshift log                read last night's log
+  nightshift plugins            list plugins and whether they're on
+  nightshift settings           where your settings file is
+  nightshift update             get the newest version
+
+Shortcuts: fixit, fixit library, sortit, grab LINK, grablater LINK, nightlog
+EOF
+}
+
+cmd_plugins() {
+  local f
+  for f in $(plugin_files); do
+    if plugin_on "$f"; then s="on "; else s="off"; fi
+    printf "  [%s]  %-14s %s\n" "$s" "$(plugin_name "$f")" "$(plugin_desc "$f")"
+  done
+  echo
+  echo "Turn one off with PLUGIN_name=off in $NS_SETTINGS"
+}
+
+cmd_preview() {
+  local f
+  if [ -n "$1" ]; then
+    f="$(find_plugin "$1")" || { echo "No plugin called $1. Try: nightshift plugins"; exit 1; }
+    shift; call_plugin "$f" preview "$@"; return
+  fi
+  for f in $(plugin_files); do
+    plugin_on "$f" || continue
+    echo; echo "=== $(plugin_name "$f") ==="
+    call_plugin "$f" preview
+  done
+}
+
+cmd_run() {
+  local f auto=no
+  if [ "$1" = "--auto" ]; then auto=yes; shift; fi
+  export AUTO="$auto"
+  if [ -n "$1" ]; then
+    f="$(find_plugin "$1")" || { echo "No plugin called $1. Try: nightshift plugins"; exit 1; }
+    shift; call_plugin "$f" run "$@"; return
+  fi
+  if [ "$auto" = yes ]; then
+    mkdir -p "$NS_LOGDIR"
+    local log="$NS_LOGDIR/$(date +%F).log"
+    ln -sf "$log" "$NS_LOGDIR/latest.log"
+    find "$NS_LOGDIR" -name '20*.log' -mtime +30 -delete 2>/dev/null
+    exec 9>/tmp/nightshift.lock
+    flock -n 9 || exit 0
+    {
+      echo "=== Nightshift clocked in $(date '+%a %b %d %Y %I:%M %p') ==="
+      if pgrep -f "fixit.py|sortit.py|sort_incoming.py" >/dev/null; then
+        echo "fixit or sortit is already running by hand. Skipping tonight."
+      else
+        for f in $(plugin_files); do
+          plugin_on "$f" || continue
+          echo; echo "--- $(plugin_name "$f") ---"
+          call_plugin "$f" run 2>&1 | tr '\r' '\n' | grep -v '^frame=' | grep -v '^[[:space:]]*$'
+        done
+      fi
+      echo; echo "=== Clocked out $(date '+%I:%M %p') ==="
+    } >> "$log" 2>&1
+    return
+  fi
+  for f in $(plugin_files); do
+    plugin_on "$f" || continue
+    echo; echo "=== $(plugin_name "$f") ==="
+    call_plugin "$f" run
+  done
+}
+
+cmd_later() {
+  [ -z "$1" ] && { echo "Usage: nightshift later \"LINK\""; exit 1; }
+  mkdir -p "$NS_CONF_DIR"
+  echo "$*" >> "$NS_CONF_DIR/grab-list.txt"
+  echo "Saved. Nightshift grabs it tonight."
+}
+
+cmd_log() {
+  if [ -f "$NS_LOGDIR/latest.log" ]; then cat "$NS_LOGDIR/latest.log"; else echo "No log yet. Nightshift hasn't run overnight yet."; fi
+}
+
+cmd_update() {
+  curl -fsSL "https://raw.githubusercontent.com/$NS_REPO/main/install.sh" | bash
+}
+
+case "$1" in
+  ""|help|-h|--help) cmd_help ;;
+  version|--version) echo "Nightshift $NS_VERSION" ;;
+  settings) echo "$NS_SETTINGS" ;;
+  update) cmd_update ;;
+  log) cmd_log ;;
+  *)
+    load_settings
+    c="$1"; shift
+    case "$c" in
+      plugins) cmd_plugins ;;
+      preview) cmd_preview "$@" ;;
+      run) cmd_run "$@" ;;
+      later) cmd_later "$@" ;;
+      *) echo "Unknown command: $c"; cmd_help; exit 1 ;;
+    esac ;;
+esac
