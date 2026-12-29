@@ -4,6 +4,8 @@
 
 Project page: https://kk7pnw-png.github.io/nightshift-jellyfin/
 
+[![Support Nightshift on Ko-fi](https://img.shields.io/badge/Ko--fi-Buy%20us%20a%20coffee-ff5e5b?logo=ko-fi&logoColor=white)](https://ko-fi.com/internetfamous)
+
 Nightshift clocks in at midnight and gets your Jellyfin library ready by morning. Think of it as a Tdarr or Unmanic lite: no web of containers, no config maze. One install line, plain-English previews, and it never changes anything you didn't ask for.
 
 **A vibe-coded project.**
@@ -73,3 +75,7 @@ Made a plugin? [Open a Share a plugin issue](https://github.com/kk7pnw-png/night
 ## License
 
 MIT. See `LICENSE`.
+
+## Support
+
+Nightshift is free and always will be. If it saves you some late nights, you can leave a tip on Ko-fi: https://ko-fi.com/internetfamous
