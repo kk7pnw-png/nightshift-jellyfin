@@ -28,7 +28,7 @@ mkdir -p "$NS_HOME/lib" "$NS_HOME/plugins" "$NS_HOME/logs" "$NS_CONF_DIR/plugins
 
 say "Downloading ..."
 for f in nightshift settings.example.conf lib/fixit.py lib/sortit.py lib/grab.sh \
-         plugins/05-housekeeping.sh plugins/10-grab.sh plugins/20-fixit.sh plugins/30-sortit.sh plugins/90-jellyfin.sh; do
+         plugins/05-housekeeping.sh plugins/10-grab.sh plugins/15-follow.sh plugins/20-fixit.sh plugins/30-sortit.sh plugins/90-jellyfin.sh; do
   curl -fsSL "$RAW/$f" -o "$NS_HOME/$f.new" && mv "$NS_HOME/$f.new" "$NS_HOME/$f"
 done
 chmod +x "$NS_HOME/nightshift" "$NS_HOME/lib/grab.sh"
@@ -107,12 +107,13 @@ alias fixit="$HOME/.local/bin/nightshift run fixit"
 alias sortit="$HOME/.local/bin/nightshift run sortit"
 alias grab="$HOME/.local/bin/nightshift run grab"
 alias nightlog="$HOME/.local/bin/nightshift log"
+alias follow="$HOME/.local/bin/nightshift follow"
 grablater(){ "$HOME/.local/bin/nightshift" later "$@"; }
 # <<< nightshift <<<
 '''
 open(p, "w").write(s.rstrip("\n") + "\n" + block)
 PY
-say "Shortcuts ready: fixit, fixit library, sortit, grab, grablater, nightlog."
+say "Shortcuts ready: fixit, fixit library, sortit, grab, grablater, follow, nightlog."
 
 echo
 "$BIN/nightshift" plugins

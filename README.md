@@ -39,6 +39,8 @@ Needs: Linux, python3, curl, cron, and Jellyfin's ffmpeg (`/usr/lib/jellyfin-ffm
 | `nightshift preview` | Show what tonight would do. Changes nothing. |
 | `nightshift run` | Do it now. fixit and sortit still show a preview and ask first. |
 | `grablater "LINK"` | Save a YouTube link to grab tonight |
+| `follow add "LINK" Episode` | Follow a YouTube series or channel; each night only new videos come down (optional words filter titles) |
+| `follow list` / `follow remove 2` | See what you follow, or stop following one |
 | `grab "LINK"` | Grab a YouTube link right now (`grab -m` for audio only) |
 | `fixit` / `fixit library` | Convert movies in your downloads / your whole Movies library |
 | `sortit` | Sort downloads into your libraries |
