@@ -3,7 +3,7 @@
 # Clocks in at midnight, grabs, converts and sorts, and has your Jellyfin library ready by morning.
 # MIT license. A vibe-coded project: idea guy Todd Brennan (KK7PNW, "Disco"), engineer Hark.
 
-NS_VERSION="1.1.0"
+NS_VERSION="1.1.1"
 NS_HOME="${NS_HOME:-$HOME/.local/share/nightshift}"
 NS_CONF_DIR="${NS_CONF_DIR:-$HOME/.config/nightshift}"
 NS_SETTINGS="$NS_CONF_DIR/settings.conf"

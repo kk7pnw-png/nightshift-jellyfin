@@ -19,6 +19,10 @@ MUSIC_KEEP = AUDIO | {".jpg", ".jpeg", ".png", ".cue", ".log", ".m3u", ".pdf"}
 LOSSLESS = {".flac", ".alac", ".ape", ".wav"}
 LOSSY = AUDIO - LOSSLESS
 PARTIAL = (".!qb", ".part", ".crdownload", ".tmp")
+# Leftovers a download leaves behind once its movie or music is gone: ads, readme files, checksums, stray subs.
+JUNK = {".txt", ".nfo", ".jpg", ".jpeg", ".png", ".gif", ".webp", ".url", ".website", ".html", ".htm",
+        ".sfv", ".md5", ".sha1", ".db", ".ini", ".ds_store"} | SUBS
+JUNK_MAX = 50 * 1000 * 1000  # a leftovers-only folder bigger than 50 MB is left alone, just in case
 # Folders/files sortit must never touch: NEVER_TOUCH in Nightshift's settings (comma-separated names).
 NEVER = {"gocryptfs.conf", "gocryptfs.diriv"} | {n.strip().lower() for n in
          (os.environ.get("NS_NEVER_TOUCH", "") + "," + os.environ.get("SI_NEVER", "")).split(",") if n.strip()}
@@ -126,6 +130,10 @@ def plan_item(name):
             dest = os.path.join(MUSIC, "Unsorted")
             moves = [(path, os.path.join(dest, name))]
         return ("music", path, dest, moves)
+    if os.path.isdir(path) and all(ext(f) in JUNK or os.path.basename(f).lower() in JUNK for f in files):
+        size = sum(os.path.getsize(f) for f in files if os.path.exists(f))
+        if size <= JUNK_MAX:
+            return ("delete", path, f"leftovers only, no movie or music inside ({len(files)} junk files, {gb(size)})", [])
     return ("skip", path, "not a movie or music, left alone", [])
 
 def norm(t):
