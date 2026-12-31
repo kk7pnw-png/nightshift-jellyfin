@@ -16,9 +16,10 @@ Nightshift clocks in at midnight and gets your Jellyfin library ready by morning
 
 1. **Housekeeping:** updates yt-dlp and sweeps up half-finished files from a crash or power blip
 2. **Grab:** downloads YouTube links you saved during the day, as TV-safe H.264 video
-3. **fixit:** converts movies your TV can't play (HEVC/x265, AV1, VP9, 10-bit, HDR, 4K) to H.264 1080p, checks the copy, then removes the original
-4. **sortit:** moves finished movies and music from your downloads folder into your Jellyfin libraries (FLAC beats MP3; duplicates cleaned up)
-5. **Jellyfin:** asks Jellyfin to rescan (optional)
+3. **Follow:** checks the YouTube series and channels you follow and grabs only the new videos
+4. **fixit:** converts movies your TV can't play (HEVC/x265, AV1, VP9, 10-bit, HDR, 4K) to H.264 1080p, checks the copy, then removes the original
+5. **sortit:** moves finished movies and music from your downloads folder into your Jellyfin libraries (FLAC beats MP3; duplicates cleaned up)
+6. **Jellyfin:** asks Jellyfin to rescan (optional)
 
 If there's nothing to do, it does nothing. It stops starting new conversions after 7 AM, skips converting when your drive is low on space, and logs everything.
 
